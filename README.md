@@ -1,4 +1,9 @@
-# SlingerRiverSavan-
+
+Team Name: SlingerRiverSavan-
+Team Members: 
+Carnell Pollins
+Semester: Fall 2026
+Course Number and Section: CS3354 - Section XYZ
 turn-based game in development.
 It able to use different moves heal allies, Has Multi-Enemy CPU.
 There are four, working on five classes in the game:Gunner(Standard),Shotgun(Big amounts of Damage), Trigger Happy(Luck Based Damage), & Sawbone(The Healer in the game). Open up the game and go to 2. Travel to a Location, 1,4, & 5 are optional. 3. View Bounty List will not let you view the bounty until you went to Dusted Deserts. Once you're there it will allow you to take bounties. My charaters at this time is a bit unbalenced, I will fix that next patch. Test out the bounties and press 3. Bandit Ambush - Group Battle first.
