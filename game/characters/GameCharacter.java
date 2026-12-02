@@ -215,7 +215,9 @@ public abstract class GameCharacter {
                 + "+(" + equipment.getTotalDefenseBonus() + ")";
     }
 
-
+    public String getAmmoStatus() {
+        return "";
+    }
 
     public int heal(int healingAmount) {
         if (healingAmount < 0) {
@@ -232,8 +234,17 @@ public abstract class GameCharacter {
 
         return hp - oldHealth;
     }
+    public int restoreFullHealth() {
+
+        int oldHealth = hp;
+
+        hp = maxhp;
+
+        return hp - oldHealth;
+    }
 
     public Equipment getEquipment() {
         return equipment;
     }
     }
+

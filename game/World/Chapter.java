@@ -76,24 +76,36 @@ public class Chapter {
     }
 
     public boolean completeChapter() {
-        if (!unlocked || completed) {
+
+        if (completed) {
             return false;
         }
 
         for (Bounty bounty : bountyList) {
-            if (!bounty.isCompleted()) {
-                System.out.println(
-                        "Complete all quests before finishing this chapter.");
-                return false;
+
+            // Replayable bounties only need to have been
+            // completed successfully at least once.
+            if (bounty.isRepeatableEnabled()) {
+
+                if (!bounty.hasFirstCompletion()) {
+                    return false;
+                }
+
+            } else {
+
+                // One-time bounties must currently be completed.
+                if (!bounty.isCompleted()) {
+                    return false;
+                }
             }
         }
 
-//        if (chapter.completeChapter()) {
-//            chapter.recruitRook(party);
-//        }
-
         completed = true;
-        System.out.println("Chapter completed: " + title);
+
+        System.out.println(
+                "Chapter " + chapterNumber + " completed!"
+        );
+
         return true;
     }
 
@@ -106,15 +118,4 @@ public class Chapter {
                 : unlocked ? "Unlocked" : "Locked"));
         System.out.println("Quests: " + bountyList.size());
     }
-
-//    public void recruitRook(Party party) {
-//        if (party == null) {
-//            return;
-//        }
-//
-//        if (completed && !party.hasMember("Rook")) {
-//            party.addMember(new Gunner("Rook"));
-//            System.out.println("Rook has joined your journey!");
-//        }
-//    }
 }

@@ -186,18 +186,13 @@ public class ConsoleUI implements CombatActionProvider {
         }
 
         // Get the party's current gold.
-        int[] playerGold = {game.getParty().getGold()};
-
         // Attempt to purchase the selected item.
         boolean purchased = shop.buyItem(
                 choice - 1,
-                game.getParty().getInventory(),
-                playerGold
+                game.getParty()
         );
 
         if (purchased) {
-            game.getParty().setGold(playerGold[0]);
-
             Item purchasedItem = game.getParty()
                     .getInventory()
                     .getItems()
@@ -251,8 +246,8 @@ public class ConsoleUI implements CombatActionProvider {
                         "Choose a party member: ", 0, members.size()
                 );
 
-                if (choice >= 1 && choice <= members.size()) {
-                    GameCharacter member = members.get(choice - 1);
+                if (memberChoice >= 1 && memberChoice <= members.size()) {
+                    GameCharacter member = members.get(memberChoice - 1);
 
                     member.getEquipment().equipWeapon(weapon);
                     game.getParty().getInventory().removeItem(weapon);

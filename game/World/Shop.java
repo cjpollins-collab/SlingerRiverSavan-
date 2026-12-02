@@ -1,5 +1,6 @@
 package World;
 
+import Engine.Party;
 import Items.Inventory;
 import Items.Item;
 import Items.Potion;
@@ -11,15 +12,16 @@ import java.util.List;
 public class Shop {
     private final String name;
     private final List<Item> stock;
+    private final List<Item> stockTemplate;
 
     public Shop(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Shop name cannot be empty.");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Shop name cannot be empty.");
         }
 
         this.name = name;
         stock = new ArrayList<>();
+        stockTemplate = new ArrayList<>();
     }
 
     public String getName() {
@@ -31,19 +33,19 @@ public class Shop {
     }
 
     public void addStock(Item item) {
-        if (item != null) {
-            stock.add(item);
+        if (item == null) {
+            throw new IllegalArgumentException("Item cannot be null.");
         }
+
+        stock.add(item);
+        stockTemplate.add(item);
     }
 
-    public boolean buyItem(int stockIndex, Inventory inventory,
-                           int[] playerGold) {
-        if (inventory == null || playerGold == null
-                || playerGold.length == 0 || playerGold[0] < 0) {
+    public boolean buyItem(int stockIndex, Party party) {
+
+        if (party == null) {
             return false;
         }
-
-
 
         if (stockIndex < 0 || stockIndex >= stock.size()) {
             System.out.println("Invalid shop selection.");
@@ -52,7 +54,9 @@ public class Shop {
 
         Item item = stock.get(stockIndex);
 
-        if (playerGold[0] < item.getValue()) {
+        Inventory inventory = party.getInventory();
+
+        if (party.getGold() < item.getValue()) {
             System.out.println("Not enough gold!");
             return false;
         }
@@ -66,7 +70,8 @@ public class Shop {
             return false;
         }
 
-        playerGold[0] -= item.getValue();
+        party.spendGold(item.getValue());
+
         stock.remove(stockIndex);
 
         System.out.println("Purchased " + item.getName()
@@ -88,5 +93,11 @@ public class Shop {
             System.out.println((i + 1) + ". " + item.getName()
                     + " - " + item.getValue() + " gold");
         }
+    }
+    public void restock() {
+        stock.clear();
+        stock.addAll(stockTemplate);
+
+        System.out.println("The store has restocked!");
     }
 }

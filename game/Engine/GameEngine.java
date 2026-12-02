@@ -6,8 +6,10 @@ import World.Map;
 import World.Bounty;
 import World.Location;
 import World.Shop;
+import Items.Potion;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class GameEngine {
@@ -15,8 +17,11 @@ public class GameEngine {
     private final Party party;
     private final Map gameMap;
     private final BattleSystem battleSystem;
+    private final RewardManager rewardManager;
     private final List<Chapter> chapters;
     private Shop shop;
+    private static final int RESTOCK_THRESHOLD = 10;
+    private int restockProgress;
 
 
     private int currentChapterIndex;
@@ -25,9 +30,36 @@ public class GameEngine {
         party = new Party();
         gameMap = new Map();
         battleSystem = new BattleSystem();
+        rewardManager = new RewardManager();
         chapters = new ArrayList<>();
         currentChapterIndex = 0;
         shop = new Shop("Oasis Town General Store");
+
+// Health supplies
+        shop.addStock(new Potion(
+                "Small Health Potion",
+                "Restores 50 HP to one party member.",
+                40,
+                Potion.PotionType.HEALTH,
+                50
+        ));
+
+        shop.addStock(new Potion(
+                "Large Health Potion",
+                "Restores 100 HP to one party member.",
+                75,
+                Potion.PotionType.HEALTH,
+                100
+        ));
+
+// Medical supplies
+        shop.addStock(new Potion(
+                "Medical Supplies",
+                "Restores Sawbone's medical supplies.",
+                60,
+                Potion.PotionType.MEDICAL,
+                1
+        ));
     }
 
     public Party getParty() {
@@ -56,10 +88,19 @@ public class GameEngine {
 
         return chapters.get(currentChapterIndex);
     }
+    public List<Chapter> getChapters() {
+        return Collections.unmodifiableList(chapters);
+    }
 
     public void addChapter(Chapter chapter) {
         if (chapter != null) {
             chapters.add(chapter);
+
+            // Unlock the first bounty when its chapter is unlocked.
+            if (chapter.isUnlocked()
+                    && !chapter.getBounty().isEmpty()) {
+                chapter.getBounty().get(0).unlock();
+            }
         }
     }
 
@@ -104,13 +145,6 @@ public class GameEngine {
         boolean victory = battleSystem.startBattle(
                 party, enemies, actions);
 
-        // Give Rescue Daji progress for each defeated bandit.
-        for (Enemy enemy : enemiesAliveAtStart) {
-            if (enemy instanceof Bandit && !enemy.isAlive()) {
-                addBountyProgress("Rescue Daji", 1);
-            }
-        }
-
         return victory;
     }
 
@@ -145,7 +179,7 @@ public class GameEngine {
         // Recruit companions based on the completed chapter.
         switch (current.getChapterNumber()) {
             case 1:
-                recruitCompanion(new Gunner("Rook"));
+
                 break;
 
             case 2:
@@ -155,6 +189,7 @@ public class GameEngine {
 
             case 3:
                 // Add another companion when you create their class.
+                recruitCompanion(new Gunner("Rook"));
                 // recruitCompanion(new SomeCharacter("Name"));
                 break;
 
@@ -163,12 +198,34 @@ public class GameEngine {
         }
 
         if (currentChapterIndex + 1 < chapters.size()) {
-            currentChapterIndex++;
-            chapters.get(currentChapterIndex).unlock();
 
-            System.out.println(
-                    "The next chapter has been unlocked!"
-            );
+            // Move to the next chapter.
+            currentChapterIndex++;
+
+            Chapter nextChapter = chapters.get(currentChapterIndex);
+            nextChapter.unlock();
+
+            // Add Blighted Forest when Chapter 2 starts.
+            if (nextChapter.getChapterNumber() == 2) {
+
+                gameMap.addLocation(
+                        new Location(
+                                "Blighted Forest",
+                                "A corrupted forest filled with dangerous wild animals and bandits.",
+                                false
+                        )
+                );
+
+                System.out.println("Blighted Forest has been discovered!");
+            }
+
+            // Unlock the first bounty in the new chapter.
+            if (!nextChapter.getBounty().isEmpty()) {
+                nextChapter.getBounty().get(0).unlock();
+            }
+
+            System.out.println("The next chapter has been unlocked!");
+
         } else {
             System.out.println("You completed the campaign!");
         }
@@ -176,40 +233,97 @@ public class GameEngine {
         return true;
     }
 
+
     public boolean addBountyProgress(String bountyName, int amount) {
+
         if (bountyName == null || amount <= 0) {
             return false;
         }
 
-        // Search every chapter, not just the current chapter.
+        Chapter current = getCurrentChapter();
+
+        if (current == null) {
+            return false;
+        }
+
+        // Search through every chapter so previous repeatable
+        // bounties can still receive progress.
         for (Chapter chapter : chapters) {
-            for (Bounty bounty : chapter.getBounty()) {
 
-                if (bounty.getName().equalsIgnoreCase(bountyName)) {
-                    boolean wasCompleted = bounty.isCompleted();
+            List<Bounty> bounties = chapter.getBounty();
 
-                    bounty.addProgress(amount);
+            for (int i = 0; i < bounties.size(); i++) {
 
-                    // Trigger recruitment only when the bounty first completes.
-                    if (!wasCompleted && bounty.isCompleted()) {
-                        if (bounty.getName().equalsIgnoreCase("Rescue Daji")) {
-                            System.out.println("You rescued Daji!");
-                            recruitCompanion(new Daji("Daji"));
+                Bounty bounty = bounties.get(i);
+
+                if (!bounty.getName().equalsIgnoreCase(bountyName)) {
+                    continue;
+                }
+
+                // Previous chapters can only progress bounties
+                // that have been specifically enabled for replay.
+                if (chapter != current && !bounty.isRepeatableEnabled()) {
+                    continue;
+                }
+
+                if (!bounty.isUnlocked() || bounty.isCompleted()) {
+                    return false;
+                }
+
+                // Check whether this is the bounty's first completion
+                // BEFORE adding progress.
+                boolean firstCompletion = !bounty.hasFirstCompletion();
+
+                bounty.addProgress(amount);
+
+                if (bounty.isCompleted()) {
+
+                    System.out.println(
+                            "Bounty completed: " + bounty.getName()
+                    );
+
+                    awardRestockPoints(bounty);
+
+                    // Only perform story progression the first time.
+                    if (firstCompletion) {
+
+                        // First bounty unlocks the leader bounty.
+                        if (i == 0 && bounties.size() > 1) {
+                            bounties.get(1).unlock();
                         }
 
-                        System.out.println(
-                                "Bounty completed: " + bounty.getName()
-                        );
-                    }
+                        // Second bounty unlocks Rescue Daji.
+                        else if (i == 1 && bounties.size() > 2) {
+                            bounties.get(2).unlock();
+                        }
 
-                    return true;
+                        // Rescue Daji completes Chapter 1.
+                        else if (bounty.getName().equalsIgnoreCase("Rescue Daji")) {
+
+                            System.out.println("You rescued Daji!");
+
+                            recruitCompanion(new Daji("Daji"));
+
+                            completeCurrentChapter();
+
+                            // Enable replay for the first two bounties.
+                            if (bounties.size() >= 2) {
+                                bounties.get(0).enableReplay();
+                                bounties.get(1).enableReplay();
+                            }
+                        }
+                    }
                 }
+
+                return true;
             }
         }
 
         System.out.println("Bounty not found: " + bountyName);
+
         return false;
     }
+
 
 
     public void displayGameStatus() {
@@ -241,6 +355,60 @@ public class GameEngine {
         }
 
         System.out.println("Bounty not found: " + bountyName);
+    }
+
+
+    public boolean claimBountyRewards(String bountyName) {
+        if (bountyName == null || bountyName.trim().isEmpty()) {
+            return false;
+        }
+
+        for (Chapter chapter : chapters) {
+            for (Bounty bounty : chapter.getBounty()) {
+
+                if (bounty.getName().equalsIgnoreCase(bountyName)) {
+
+                    if (!bounty.isCompleted()) {
+                        System.out.println("This bounty is not completed yet.");
+                        return false;
+                    }
+
+                    if (bounty.areRewardsClaimed()) {
+                        System.out.println("You already claimed these rewards.");
+                        return false;
+                    }
+
+                    if (!bounty.claimRewards()) {
+                        return false;
+                    }
+
+                    rewardManager.awardBountyRewards(party, bounty);
+
+// If replay has been unlocked, reset the bounty
+// after the player collects its rewards.
+                    bounty.prepareForReplay();
+
+                    return true;
+                }
+            }
+        }
+
+        System.out.println("Bounty not found: " + bountyName);
+        return false;
+    }
+
+    private void awardRestockPoints(Bounty bounty) {
+        restockProgress += bounty.getRestockPoints();
+
+        System.out.println(
+                "Store restock progress: " +
+                        restockProgress + "/" + RESTOCK_THRESHOLD
+        );
+
+        while (restockProgress >= RESTOCK_THRESHOLD) {
+            shop.restock();
+            restockProgress -= RESTOCK_THRESHOLD;
+        }
     }
 
 }

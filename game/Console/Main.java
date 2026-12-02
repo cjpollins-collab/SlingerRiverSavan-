@@ -1,6 +1,7 @@
 package Console;
 
-import Console.ConsoleUI;
+import GUI.GameGUI;
+import javax.swing.SwingUtilities;
 import Items.Armor;
 import Items.Potion;
 import Items.Weapon;
@@ -14,11 +15,9 @@ import Engine.GameEngine;
 import World.Chapter;
 import World.Location;
 import World.Bounty;
-import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
 
         GameEngine game = new GameEngine();
 
@@ -52,18 +51,29 @@ public class Main {
                 "The influence of the big boss is all around."
         );
 
+
+// ================= CHAPTER 2 =================
+
+        Chapter secondChapter = new Chapter(
+                2,
+                "Blighted Forest",
+                "Beyond Oasis Town lies a forest consumed by corruption. "
+                        + "Wild animals have become hostile, and bandits "
+                        + "have learned to use the creatures to their advantage."
+        );
+
         Bounty firstQuest = new Bounty(
                 "Bring in the Bandit",
-                "Defeat the Bandits.",
+                "Defeat the Bandit.",
                 1,
-                100,
-                50
+                50,
+                25, 1
         );
 
         Bounty secondQuest = new Bounty(
                 "Bring in the Leader",
                 "The leader has intel of where to find Daji, Bring them in.",
-                1,75,100
+                1,75,100,3
         );
 
         Bounty rescueDaji = new Bounty(
@@ -71,8 +81,45 @@ public class Main {
                 "Find Daji and rescue him from the outlaws.",
                 3,
                 150,
-                200
+                200,5
         );
+
+// Chapter 2 Bounties
+        // Chapter 2 Bounties
+        Bounty clearTheForest = new Bounty(
+                "Clear the Blighted Path",
+                "Defeat the dangerous creatures blocking the forest trail.",
+                3,
+                125,
+                75,
+                1
+        );
+
+        Bounty huntTheBeastmaster = new Bounty(
+                "Hunt the Beastmaster",
+                "Find the bandit who commands the corrupted animals.",
+                1,
+                175,
+                125,
+                3
+        );
+
+        Bounty defeatTheAlpha = new Bounty(
+                "The Corrupted Alpha",
+                "Track down and defeat the powerful beast "
+                        + "guarding the deepest part of the forest.",
+                1,
+                250,
+                200,
+                5
+        );
+
+        secondChapter.addBounty(clearTheForest);
+        secondChapter.addBounty(huntTheBeastmaster);
+        secondChapter.addBounty(defeatTheAlpha);
+
+
+
 
         Weapon kickback = new Weapon(
                 "Kickback",
@@ -110,6 +157,8 @@ public class Main {
 
 
 
+        firstChapter.addBounty(firstQuest);
+        firstChapter.addBounty(secondQuest);
         firstChapter.addBounty(rescueDaji);
         Shop shop = game.getShop();
         Armor cloth = new Armor("Cloth","Allows user to tank more shots",15,20 );
@@ -123,13 +172,16 @@ public class Main {
         shop.addStock(medicalPotion);
 // Add items to the shop here.
 
-        firstChapter.addBounty(firstQuest);
+
         game.addChapter(firstChapter);
+        // Add Chapter 2 to the game
+        game.addChapter(secondChapter);
 
-        // Start the console interface.
-        ConsoleUI console = new ConsoleUI(game, scanner);
-        console.start();
+        // Start the Swing GUI.
+        SwingUtilities.invokeLater(() -> {
+            GameGUI gui = new GameGUI(game);
+            gui.start();
+        });
 
-        scanner.close();
     }
 }
