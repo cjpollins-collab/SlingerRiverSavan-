@@ -402,29 +402,40 @@ public class BattleController {
                 continue;
             }
 
-            List<GameCharacter> livingMembers =
-                    party.getLivingMembers();
+            int numberOfAttacks = 1;
 
-            if (livingMembers.isEmpty()) {
-                break;
+// Blighted Wolf attacks twice.
+            if (enemy instanceof BlightedWolf) {
+                numberOfAttacks = 2;
             }
 
-            GameCharacter target = livingMembers.get(
-                    random.nextInt(livingMembers.size())
-            );
+            for (int i = 0; i < numberOfAttacks; i++) {
 
-            int oldHealth = target.getHp();
+                List<GameCharacter> livingMembers =
+                        party.getLivingMembers();
 
-            enemy.attackTarget(target);
+                if (livingMembers.isEmpty()) {
+                    break;
+                }
 
-            int damage = oldHealth - target.getHp();
+                // Randomly select a living party member for each attack.
+                GameCharacter target = livingMembers.get(
+                        random.nextInt(livingMembers.size())
+                );
 
-            addLog(enemy.getName() + " attacks "
-                    + target.getName() + " for "
-                    + damage + " damage.");
+                int oldHealth = target.getHp();
 
-            if (!target.isAlive()) {
-                addLog(target.getName() + " has been knocked down!");
+                enemy.attackTarget(target);
+
+                int damage = oldHealth - target.getHp();
+
+                addLog(enemy.getName() + " attacks "
+                        + target.getName() + " for "
+                        + damage + " damage.");
+
+                if (!target.isAlive()) {
+                    addLog(target.getName() + " has been knocked down!");
+                }
             }
         }
 

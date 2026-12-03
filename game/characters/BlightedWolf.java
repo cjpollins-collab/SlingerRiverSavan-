@@ -8,8 +8,8 @@ public class BlightedWolf extends Enemy {
                 "Blighted Wolf",
                 90,
                 90,
-                18,
-                4,
+                50,
+                5,
                 35,
                 20
         );

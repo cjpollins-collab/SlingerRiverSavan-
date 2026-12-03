@@ -51,9 +51,9 @@ public class Daji extends Slinger {
 
 
 
-        int damageDealt = target.takeDamage(getAttack() + 45);
+        int damageDealt = target.takeDamage(getAttack() + 90);
 
-        System.out.println(getName() + " two shots " + target.getName() + " for "
+        System.out.println(getName() + " fires on " + target.getName() + " for "
                 + damageDealt + " damage!");;
         return damageDealt;
     }
