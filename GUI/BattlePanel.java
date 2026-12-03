@@ -26,6 +26,12 @@ public class BattlePanel extends JPanel {
 
     private JLabel roundLabel;
     private JLabel currentActorLabel;
+    private JButton shootButton;
+    private JButton abilityButton;
+    private JButton reloadButton;
+    private JButton recoverButton;
+    private JButton dodgeButton;
+    private JButton potionButton;
 
     private boolean resultShown;
 
@@ -143,12 +149,12 @@ public class BattlePanel extends JPanel {
         enemySelector = new JComboBox<>();
         allySelector = new JComboBox<>();
 
-        JButton shootButton = createButton("Shoot");
-        JButton abilityButton = createButton("Ability");
-        JButton reloadButton = createButton("Reload / Group Heal");
-        JButton recoverButton = createButton("Recover Meds");
-        JButton dodgeButton = createButton("Dodge");
-        JButton potionButton = createButton("Use Potion");
+        shootButton = createButton("Shoot");
+        abilityButton = createButton("Ability");
+        reloadButton = createButton("Reload/Group Heal");
+        recoverButton = createButton("Recover Meds");
+        dodgeButton = createButton("Dodge");
+        potionButton = createButton("Use Potion");
 
         shootButton.addActionListener(e ->
                 performAction(1)
@@ -340,7 +346,51 @@ public class BattlePanel extends JPanel {
         refreshBattleScreen();
     }
 
+    private void updateActionButtons(GameCharacter actor) {
 
+        if (actor instanceof Daji) {
+
+            shootButton.setText("Sniper Shot");
+            abilityButton.setText("Focused Shot");
+            reloadButton.setText("Reload");
+
+        } else if (actor instanceof Gunner) {
+
+            shootButton.setText("Shoot");
+            abilityButton.setText("Rapid Fire");
+            reloadButton.setText("Reload");
+
+        } else if (actor instanceof Shotgun) {
+
+            shootButton.setText("Shoot");
+            abilityButton.setText("Pumping Shotgun");
+            reloadButton.setText("Reload");
+
+        } else if (actor instanceof TriggerHappy) {
+
+            shootButton.setText("Shoot");
+            abilityButton.setText("Spray and Pray");
+            reloadButton.setText("Reload");
+
+        } else if (actor instanceof Sawbone) {
+
+            shootButton.setText("Shoot");
+            abilityButton.setText("Heal Ally");
+            reloadButton.setText("Group Heal");
+        }
+
+        recoverButton.setEnabled(actor instanceof Sawbone);
+
+        boolean active = actor != null && actor.isAlive()
+                && !controller.isFinished();
+
+        shootButton.setEnabled(active);
+        abilityButton.setEnabled(active);
+        reloadButton.setEnabled(active);
+        recoverButton.setEnabled(active && actor instanceof Sawbone);
+        dodgeButton.setEnabled(active);
+        potionButton.setEnabled(active);
+    }
 
     private void refreshBattleScreen() {
 
@@ -392,6 +442,7 @@ public class BattlePanel extends JPanel {
         roundLabel.setText("Round " + controller.getRound());
 
         GameCharacter actor = controller.getCurrentActor();
+        updateActionButtons(actor);
 
         if (actor != null) {
 

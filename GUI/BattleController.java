@@ -200,6 +200,23 @@ public class BattleController {
 
                 actionPerformed = true;
 
+            } else if (actor instanceof Daji) {
+
+                if (!isValidEnemy(enemyTarget)) {
+                    return false;
+                }
+
+                int oldHealth = enemyTarget.getHp();
+
+                ((Daji) actor).focusedShot(enemyTarget);
+
+                int damage = oldHealth - enemyTarget.getHp();
+
+                addLog(actor.getName() + " uses Focused Shot for "
+                        + damage + " damage.");
+
+                actionPerformed = true;
+
             } else if (actor instanceof Sawbone) {
 
                 if (allyTarget == null || !allyTarget.isAlive()) {
@@ -214,6 +231,7 @@ public class BattleController {
 
                 actionPerformed = true;
             }
+
 
         } else if (action == 3) {
 
@@ -252,8 +270,15 @@ public class BattleController {
                 addLog(actor.getName() + " reloads.");
 
                 actionPerformed = true;
-            }
+            } else if (actor instanceof Daji) {
 
+                ((Daji) actor).reload();
+
+                addLog(actor.getName() + " reloads.");
+
+                actionPerformed = true;
+
+        }
         } else if (action == 4 && actor instanceof Sawbone) {
 
             ((Sawbone) actor).recoverMeds();

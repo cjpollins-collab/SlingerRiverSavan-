@@ -4,9 +4,9 @@ public class Daji extends Slinger {
     private int ammo;
     private int mag;/*not clips*/
     public Daji(String name) {
-        super(name, 150, 150, 10, 30);
+        super(name, 120, 120, 15, 30);
 
-        mag = 12;
+        mag = 3;
         ammo = mag;
     }
     @Override
@@ -22,30 +22,30 @@ public class Daji extends Slinger {
         // 2. Consume the ammo
         ammo -= 1;
 
-        if (doesAttackMiss(target,0.00)) {
+        if (doesAttackMiss(target,0.5)) {
             System.out.println(getName() + " missed the shot!");
             return 0;
         }
 
-        int damageDealt = target.takeDamage(getAttack() + 20);
+        int damageDealt = target.takeDamage(getAttack() + 40);
         System.out.println(getName() + " shoots " + target.getName() + " for "
                 + damageDealt + " damage!");;
         return damageDealt;
     }
 
-    public int rapidFire(GameCharacter target) {
+    public int focusedShot(GameCharacter target) {
         if (target == null || !isAlive() || !target.isAlive()) {
             return 0;
         }
 
         if (ammo < 2) {
-            System.out.println("Not enough ammo for Rapid Fire!");
+            System.out.println("Not enough ammo for Focused Shot!");
             return 0;
         }
 
         ammo -= 2;
-        if (doesAttackMiss(target,0.00)) {
-            System.out.println(getName() + " missed their shots!");
+        if (doesAttackMiss(target,0.2)) {
+            System.out.println(getName() + " missed the shot!");
             return 0;
         }
 
@@ -72,7 +72,7 @@ public class Daji extends Slinger {
 
     @Override
     public void printCombatMenu() {
-        System.out.println("1. Shoot");
+        System.out.println("1. Sniper Shot");
         System.out.println("2. Rapid Fire");
         System.out.println("3. Reload");
         System.out.println("4. Dodge");
@@ -90,7 +90,7 @@ public class Daji extends Slinger {
                 this.shootingGun(target);
                 break;
             case 2:
-                this.rapidFire(target);
+                this.focusedShot(target);
                 break;
             case 3:
                 this.reload();
@@ -109,7 +109,7 @@ public class Daji extends Slinger {
     @Override
     public String getCombatRole() {
 
-        return "Gunner: shoot out a good amount of damage";
+        return "Sniper: High damage with precision";
     }
 
     @Override
