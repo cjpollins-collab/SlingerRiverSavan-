@@ -118,4 +118,17 @@ public class Chapter {
                 : unlocked ? "Unlocked" : "Locked"));
         System.out.println("Quests: " + bountyList.size());
     }
+
+    public void restoreState(boolean unlocked, boolean completed) {
+
+        if (completed && !unlocked) {
+            throw new IllegalArgumentException(
+                    "A completed chapter must be unlocked."
+            );
+        }
+
+        this.unlocked = unlocked;
+        this.completed = completed;
+    }
+
 }

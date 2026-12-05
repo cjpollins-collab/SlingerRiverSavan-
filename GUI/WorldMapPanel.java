@@ -109,6 +109,7 @@ public class WorldMapPanel extends JPanel {
     }
 
     // Display all available locations.
+
     public void refreshMap() {
 
         locationPanel.removeAll();
@@ -124,43 +125,61 @@ public class WorldMapPanel extends JPanel {
                     new Font("Serif", Font.BOLD, 17)
             );
 
-            locationButton.setBackground(
-                    new Color(120, 75, 40)
-            );
-
-            locationButton.setForeground(Color.WHITE);
             locationButton.setFocusPainted(false);
 
-            // Display current location.
-            if (location == game.getCurrentLocation()) {
+            // Locked locations cannot be selected.
+            if (!location.isUnlocked()) {
+
                 locationButton.setText(
-                        location.getName() + " (CURRENT)"
-                );
-            }
-
-            // Display undiscovered locations.
-            if (!location.isDiscovered()) {
-                locationButton.setText(
-                        location.getName() + " (NEW)"
-                );
-            }
-
-            locationButton.addActionListener(e -> {
-
-                boolean success = game.travelTo(
-                        location.getName()
+                        location.getName() + " (LOCKED)"
                 );
 
-                if (success) {
-                    showLocationInfo(location);
-                    refreshMap();
-                } else {
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Unable to travel to this location."
+                locationButton.setBackground(
+                        new Color(65, 55, 50)
+                );
+
+                locationButton.setForeground(Color.LIGHT_GRAY);
+                locationButton.setEnabled(false);
+
+            } else {
+
+                locationButton.setBackground(
+                        new Color(120, 75, 40)
+                );
+
+                locationButton.setForeground(Color.WHITE);
+
+                // Display current location.
+                if (location == game.getCurrentLocation()) {
+
+                    locationButton.setText(
+                            location.getName() + " (CURRENT)"
+                    );
+
+                } else if (!location.isDiscovered()) {
+
+                    locationButton.setText(
+                            location.getName() + " (NEW)"
                     );
                 }
-            });
+
+                locationButton.addActionListener(e -> {
+
+                    boolean success = game.travelTo(
+                            location.getName()
+                    );
+
+                    if (success) {
+                        showLocationInfo(location);
+                        refreshMap();
+                    } else {
+                        JOptionPane.showMessageDialog(
+                                this,
+                                "Unable to travel to this location."
+                        );
+                    }
+                });
+            }
 
             locationPanel.add(locationButton);
         }
@@ -175,6 +194,7 @@ public class WorldMapPanel extends JPanel {
         locationPanel.revalidate();
         locationPanel.repaint();
     }
+
 
     // Display information about a selected location.
     private void showLocationInfo(Location location) {
@@ -203,6 +223,12 @@ public class WorldMapPanel extends JPanel {
                 location.isDiscovered() ? "Yes" : "No"
         );
 
+
+        information.append("\n");
+        information.append("Status: ");
+        information.append(
+                location.isUnlocked() ? "Unlocked" : "Locked"
+        );
         descriptionArea.setText(information.toString());
     }
 }

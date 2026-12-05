@@ -40,6 +40,20 @@ public class Party {
         return false;
     }
 
+    public GameCharacter getMember(String name) {
+        if (name == null) {
+            return null;
+        }
+
+        for (GameCharacter member : members) {
+            if (member.getName().equalsIgnoreCase(name)) {
+                return member;
+            }
+        }
+
+        return null;
+    }
+
     public boolean addMember(GameCharacter character) {
         if (character == null || members.contains(character)) {
             return false;

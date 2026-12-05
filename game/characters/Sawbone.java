@@ -144,4 +144,14 @@ public class Sawbone extends Slinger{
         public String getStatus() {
             return super.getStatus() + ", Meds: " + meds;
         }
+
+    public void setMeds(int meds) {
+        if (meds < 0 || meds > MAX_MEDS) {
+            throw new IllegalArgumentException(
+                    "Medical supplies must be between 0 and maximum capacity."
+            );
+        }
+
+        this.meds = meds;
+    }
     }

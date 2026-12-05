@@ -7,6 +7,16 @@
       <sourceFolder url="file://$MODULE_DIR$/game" isTestSource="false" />
     </content>
     <orderEntry type="inheritedJdk" />
+    <orderEntry type="module-library" exported="">
+      <library>
+        <CLASSES>
+          <root url="jar://$USER_HOME$/Downloads/sqlite-jdbc-3.54.1.0.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="library" exported="" name="junit.jupiter" level="project" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>

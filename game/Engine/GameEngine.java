@@ -1,5 +1,9 @@
 package Engine;
-
+import Database.SaveGameDAO;
+import Database.LoadGameDAO;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import characters.*;
 import World.Chapter;
 import World.Map;
@@ -14,6 +18,8 @@ import java.util.List;
 
 public class GameEngine {
 
+    private final SaveGameDAO saveDAO = new SaveGameDAO();
+    private final LoadGameDAO loadDAO = new LoadGameDAO();
     private final Party party;
     private final Map gameMap;
     private final BattleSystem battleSystem;
@@ -205,18 +211,22 @@ public class GameEngine {
             Chapter nextChapter = chapters.get(currentChapterIndex);
             nextChapter.unlock();
 
-            // Add Blighted Forest when Chapter 2 starts.
+            // Unlock Blighted Forest when Chapter 2 starts.
             if (nextChapter.getChapterNumber() == 2) {
 
-                gameMap.addLocation(
-                        new Location(
-                                "Blighted Forest",
-                                "A corrupted forest filled with dangerous wild animals and bandits.",
-                                false
-                        )
-                );
+                for (Location location : gameMap.getLocations()) {
 
-                System.out.println("Blighted Forest has been discovered!");
+                    if (location.getName().equalsIgnoreCase(
+                            "Blighted Forest")) {
+
+                        location.unlock();
+                        break;
+                    }
+                }
+
+                System.out.println(
+                        "Blighted Forest is now accessible!"
+                );
             }
 
             // Unlock the first bounty in the new chapter.
@@ -234,6 +244,7 @@ public class GameEngine {
     }
 
 
+
     public boolean addBountyProgress(String bountyName, int amount) {
 
         if (bountyName == null || amount <= 0) {
@@ -246,83 +257,71 @@ public class GameEngine {
             return false;
         }
 
-        // Search through every chapter so previous repeatable
-        // bounties can still receive progress.
-        for (Chapter chapter : chapters) {
+        List<Bounty> bounties = current.getBounty();
 
-            List<Bounty> bounties = chapter.getBounty();
+        for (int i = 0; i < bounties.size(); i++) {
 
-            for (int i = 0; i < bounties.size(); i++) {
+            Bounty bounty = bounties.get(i);
 
-                Bounty bounty = bounties.get(i);
+            if (!bounty.getName().equalsIgnoreCase(bountyName)) {
+                continue;
+            }
 
-                if (!bounty.getName().equalsIgnoreCase(bountyName)) {
-                    continue;
-                }
+            if (!bounty.isUnlocked() || bounty.isCompleted()) {
+                return false;
+            }
 
-                // Previous chapters can only progress bounties
-                // that have been specifically enabled for replay.
-                if (chapter != current && !bounty.isRepeatableEnabled()) {
-                    continue;
-                }
+            boolean firstCompletion = !bounty.hasFirstCompletion();
 
-                if (!bounty.isUnlocked() || bounty.isCompleted()) {
-                    return false;
-                }
+            bounty.addProgress(amount);
 
-                // Check whether this is the bounty's first completion
-                // BEFORE adding progress.
-                boolean firstCompletion = !bounty.hasFirstCompletion();
+            if (bounty.isCompleted()) {
 
-                bounty.addProgress(amount);
+                System.out.println(
+                        "Bounty completed: " + bounty.getName()
+                );
 
-                if (bounty.isCompleted()) {
+                awardRestockPoints(bounty);
 
-                    System.out.println(
-                            "Bounty completed: " + bounty.getName()
-                    );
+                if (firstCompletion) {
 
-                    awardRestockPoints(bounty);
+                    // Rescue Daji after completing Chapter 1's final bounty.
+                    if (bounty.getName().equalsIgnoreCase("Rescue Daji")) {
 
-                    // Only perform story progression the first time.
-                    if (firstCompletion) {
+                        System.out.println("You rescued Daji!");
 
-                        // First bounty unlocks the leader bounty.
-                        if (i == 0 && bounties.size() > 1) {
-                            bounties.get(1).unlock();
-                        }
+                        recruitCompanion(new Daji("Daji"));
+                    }
 
-                        // Second bounty unlocks Rescue Daji.
-                        else if (i == 1 && bounties.size() > 2) {
-                            bounties.get(2).unlock();
-                        }
+                    // Unlock the next bounty in the current chapter.
+                    if (i + 1 < bounties.size()) {
+                        bounties.get(i + 1).unlock();
+                    }
 
-                        // Rescue Daji completes Chapter 1.
-                        else if (bounty.getName().equalsIgnoreCase("Rescue Daji")) {
+                    // Check whether every chapter bounty is complete.
+                    boolean allCompleted = true;
 
-                            System.out.println("You rescued Daji!");
-
-                            recruitCompanion(new Daji("Daji"));
-
-                            completeCurrentChapter();
-
-                            // Enable replay for the first two bounties.
-                            if (bounties.size() >= 2) {
-                                bounties.get(0).enableReplay();
-                                bounties.get(1).enableReplay();
-                            }
+                    for (Bounty chapterBounty : bounties) {
+                        if (!chapterBounty.hasFirstCompletion()) {
+                            allCompleted = false;
+                            break;
                         }
                     }
-                }
 
-                return true;
+                    if (allCompleted) {
+                        completeCurrentChapter();
+                    }
+                }
             }
+
+            return true;
         }
 
         System.out.println("Bounty not found: " + bountyName);
 
         return false;
     }
+
 
 
 
@@ -411,4 +410,102 @@ public class GameEngine {
         }
     }
 
+
+    public boolean saveGame() {
+
+        Chapter current = getCurrentChapter();
+        Location location = getCurrentLocation();
+
+        if (current == null || location == null) {
+            System.out.println(
+                    "Cannot save game: chapter or location is missing."
+            );
+            return false;
+        }
+
+        boolean saved = saveDAO.saveGame(
+                current.getChapterNumber(),
+                location.getName(),
+                party.getGold(),
+                party
+        );
+
+
+        if (saved) {
+            saveDAO.saveBountyProgress(chapters);
+            System.out.println("Your adventure has been saved!");
+        }
+
+        return saved;
+    }
+
+
+    public boolean loadGame() {
+
+        int[] savedData = loadDAO.loadGame();
+
+        if (savedData == null) {
+            System.out.println("No saved game was found.");
+            return false;
+        }
+
+        int savedChapter = savedData[0];
+        int savedGold = savedData[1];
+        String savedLocation = loadDAO.loadLocation();
+
+        System.out.println("===== LOADED SAVE DATA =====");
+        System.out.println("Chapter: " + savedChapter);
+        System.out.println("Location: " + savedLocation);
+        System.out.println("Gold: " + savedGold);
+        System.out.println("============================");
+
+        if (savedLocation == null) {
+            System.out.println("Saved location could not be loaded.");
+            return false;
+        }
+
+        Chapter chapterToLoad = null;
+
+        for (Chapter chapter : chapters) {
+
+            if (chapter.getChapterNumber() == savedChapter) {
+                chapterToLoad = chapter;
+                break;
+            }
+        }
+
+        if (chapterToLoad == null) {
+            System.out.println("Saved chapter could not be found.");
+            return false;
+        }
+
+        if (!gameMap.restoreLocation(savedLocation)) {
+            System.out.println("Saved location could not be found.");
+            return false;
+        }
+
+        currentChapterIndex = chapters.indexOf(chapterToLoad);
+
+        chapterToLoad.unlock();
+
+        party.setGold(savedGold);
+
+        if (!loadDAO.loadParty(party)) {
+            System.out.println("Warning: Party data could not be fully restored.");
+        }
+
+        if (!loadDAO.loadBountyProgress(chapters)) {
+            System.out.println("Warning: Bounty progress could not be fully restored.");
+        }
+
+        System.out.println("===== CURRENT GAME DATA =====");
+        System.out.println("Current Chapter: " + getCurrentChapter().getChapterNumber());
+        System.out.println("Current Location: " + getCurrentLocation().getName());
+        System.out.println("Current Gold: " + party.getGold());
+        System.out.println("=============================");
+
+        System.out.println("Your adventure has been restored!");
+
+        return true;
+    }
 }

@@ -8,6 +8,7 @@ public class MainMenuPanel extends JPanel {
 
     public MainMenuPanel(
             Runnable onNewGame,
+            Runnable onLoadGame,
             Runnable onExit) {
 
         setLayout(new GridBagLayout());
@@ -36,18 +37,24 @@ public class MainMenuPanel extends JPanel {
         add(subtitle, gbc);
 
         JButton newGameButton = new JButton("NEW GAME");
+        JButton loadGameButton = new JButton("LOAD GAME");
         JButton exitButton = new JButton("EXIT");
 
         styleButton(newGameButton);
+        styleButton(loadGameButton);
         styleButton(exitButton);
 
         gbc.gridy = 2;
         add(newGameButton, gbc);
 
         gbc.gridy = 3;
+        add(loadGameButton, gbc);
+
+        gbc.gridy = 4;
         add(exitButton, gbc);
 
         newGameButton.addActionListener(e -> onNewGame.run());
+        loadGameButton.addActionListener(e -> onLoadGame.run());
         exitButton.addActionListener(e -> onExit.run());
     }
 

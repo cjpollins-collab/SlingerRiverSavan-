@@ -1,13 +1,17 @@
+
 package World;
 
 public class Location {
+
     private final String name;
     private final String description;
     private final boolean safeZone;
     private boolean discovered;
+    private boolean unlocked;
 
     public Location(String name, String description,
                     boolean safeZone) {
+
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException(
                     "Location name cannot be empty.");
@@ -22,6 +26,7 @@ public class Location {
         this.description = description;
         this.safeZone = safeZone;
         this.discovered = false;
+        this.unlocked = true;
     }
 
     public String getName() {
@@ -40,7 +45,25 @@ public class Location {
         return discovered;
     }
 
+    public boolean isUnlocked() {
+        return unlocked;
+    }
+
+    public void unlock() {
+        unlocked = true;
+        System.out.println(name + " has been unlocked!");
+    }
+
+    public void lock() {
+        unlocked = false;
+        discovered = false;
+    }
+
     public void discover() {
+        if (!unlocked) {
+            return;
+        }
+
         discovered = true;
         System.out.println("Discovered: " + name);
     }
@@ -50,11 +73,16 @@ public class Location {
         System.out.println(description);
         System.out.println("Safe zone: "
                 + (safeZone ? "Yes" : "No"));
+        System.out.println("Status: "
+                + (unlocked ? "Unlocked" : "Locked"));
     }
 
     @Override
     public String toString() {
+        if (!unlocked) {
+            return name + " (Locked)";
+        }
+
         return name + (discovered ? " (Discovered)" : "");
     }
 }
-

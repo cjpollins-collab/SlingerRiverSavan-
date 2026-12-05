@@ -99,4 +99,23 @@ public abstract class Slinger extends GameCharacter {
     public int getExperienceToNextLevel() {
         return experienceToNextLevel;
     }
+    public void restoreProgress(
+            int level,
+            int experience,
+            int experienceToNextLevel) {
+
+        if (level < 1 || experience < 0
+                || experienceToNextLevel <= 0
+                || experience >= experienceToNextLevel) {
+
+            throw new IllegalArgumentException(
+                    "Invalid saved character progression."
+            );
+        }
+
+        this.level = level;
+        this.experience = experience;
+        this.experienceToNextLevel = experienceToNextLevel;
+    }
+
 }

@@ -42,6 +42,7 @@ public class GameGUI {
         this.game = game;
     }
 
+
     public void start() {
 
         frame = new JFrame("Slinger River Savan");
@@ -54,12 +55,32 @@ public class GameGUI {
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        // Add all game screens.
+        // Main Menu
         mainPanel.add(
                 new MainMenuPanel(
                         () -> {
                             refreshGameScreen();
                             cardLayout.show(mainPanel, "GAME");
+                        },
+                        () -> {
+                            boolean loaded = game.loadGame();
+
+                            if (loaded) {
+                                refreshAllScreens();
+
+                                JOptionPane.showMessageDialog(
+                                        frame,
+                                        "Your saved adventure has been loaded!"
+                                );
+
+                                cardLayout.show(mainPanel, "GAME");
+
+                            } else {
+                                JOptionPane.showMessageDialog(
+                                        frame,
+                                        "No valid saved game was found."
+                                );
+                            }
                         },
                         () -> {
                             int choice = JOptionPane.showConfirmDialog(
@@ -76,6 +97,8 @@ public class GameGUI {
                 ),
                 "MENU"
         );
+
+        // Gameplay Screen
         gamePanel = new GamePanel(
                 game,
                 () -> {
@@ -91,23 +114,27 @@ public class GameGUI {
                     bountyPanel.refreshBounties();
                     cardLayout.show(mainPanel, "BOUNTY");
                 },
-                () -> restParty(),
-                () -> visitShop()
+                this::restParty,
+                this::visitShop
         );
 
         mainPanel.add(gamePanel, "GAME");
+
+        // Other Screens
         mainPanel.add(createPartyScreen(), "PARTY");
-        mainPanel.add(createBountyScreen(), "BOUNTY");
         mainPanel.add(createWorldMapScreen(), "MAP");
+        mainPanel.add(createBountyScreen(), "BOUNTY");
         mainPanel.add(createBattleScreen(), "BATTLE");
         mainPanel.add(createShopScreen(), "SHOP");
 
+        // Display the Window
         frame.add(mainPanel);
 
         cardLayout.show(mainPanel, "MENU");
 
         frame.setVisible(true);
     }
+
 
     private JPanel createShopScreen() {
 

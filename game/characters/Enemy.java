@@ -8,6 +8,7 @@ public abstract class Enemy extends GameCharacter {
     private int goldReward;
     private int burnDamage;
     private int burnTurnsRemaining;
+    private String displayName;
 
     /**
      * Creates an enemy with combat statistics and rewards.
@@ -22,6 +23,7 @@ public abstract class Enemy extends GameCharacter {
     public Enemy(String name, int hp, int maxhp, int attack, int defense,
                  int experienceReward, int goldReward) {
         super(name, hp, maxhp, attack, defense);
+        this.displayName = name;
 
         if (experienceReward < 0 || goldReward < 0) {
             throw new IllegalArgumentException(
@@ -30,6 +32,24 @@ public abstract class Enemy extends GameCharacter {
 
         this.experienceReward = experienceReward;
         this.goldReward = goldReward;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        if (displayName == null || displayName.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Display name cannot be empty.");
+        }
+
+        this.displayName = displayName;
+    }
+
+    @Override
+    public String toString() {
+        return displayName;
     }
         /** @return experience awarded for defeating this enemy */
     public int getExperienceReward() {

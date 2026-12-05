@@ -133,4 +133,21 @@ public void printCombatMenu() {
             return super.getStatus()
                     + " | Shells: " + shells + "/" + shotgun;
         }
+    public int getShells() {
+        return shells;
+    }
+
+    public int getShotgunCapacity() {
+        return shotgun;
+    }
+
+    public void setShells(int shells) {
+        if (shells < 0 || shells > shotgun) {
+            throw new IllegalArgumentException(
+                    "Shells must be between 0 and shotgun capacity."
+            );
+        }
+
+        this.shells = shells;
+    }
     }

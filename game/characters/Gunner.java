@@ -145,4 +145,22 @@ public class Gunner extends Slinger {
             return super.getStatus()
                     + " | Ammo: " + ammo + "/" + mag;
         }
+
+    public int getAmmo() {
+        return ammo;
+    }
+
+    public int getMagazineSize() {
+        return mag;
+    }
+
+    public void setAmmo(int ammo) {
+        if (ammo < 0 || ammo > mag) {
+            throw new IllegalArgumentException(
+                    "Ammo must be between 0 and magazine capacity."
+            );
+        }
+
+        this.ammo = ammo;
+    }
     }

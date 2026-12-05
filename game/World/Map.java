@@ -40,6 +40,37 @@ public class Map {
         return currentLocation;
     }
 
+
+    public boolean restoreLocation(String locationName) {
+
+        if (locationName == null || locationName.trim().isEmpty()) {
+            return false;
+        }
+
+        for (Location location : locations) {
+
+            if (location.getName().equalsIgnoreCase(locationName)) {
+
+                location.unlock();
+                currentLocation = location;
+                location.discover();
+
+                System.out.println(
+                        "Restored location: " + location.getName()
+                );
+
+                return true;
+            }
+        }
+
+        System.out.println(
+                "Could not restore location: " + locationName
+        );
+
+        return false;
+    }
+
+
     public List<Location> getLocations() {
         return Collections.unmodifiableList(locations);
     }
@@ -51,6 +82,12 @@ public class Map {
 
         for (Location location : locations) {
             if (location.getName().equalsIgnoreCase(locationName)) {
+
+                if (!location.isUnlocked()) {
+                    System.out.println("This location is locked!");
+                    return false;
+                }
+
                 currentLocation = location;
                 location.discover();
 

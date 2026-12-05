@@ -55,6 +55,8 @@ public class BattleController {
             }
         }
 
+        assignEnemyDisplayNames();
+
         if (this.enemies.isEmpty()) {
             throw new IllegalArgumentException(
                     "There must be at least one living enemy.");
@@ -142,7 +144,7 @@ public class BattleController {
             int damage = oldHealth - enemyTarget.getHp();
 
             addLog(actor.getName() + " attacks "
-                    + enemyTarget.getName() + " for "
+                    + enemyTarget.getDisplayName() + " for "
                     + damage + " damage.");
 
             actionPerformed = true;
@@ -394,7 +396,7 @@ public class BattleController {
 
                 int damage = oldHealth - enemy.getHp();
 
-                addLog(enemy.getName() + " takes "
+                addLog(enemy.getDisplayName() + " takes "
                         + damage + " burn damage.");
             }
 
@@ -451,6 +453,30 @@ public class BattleController {
         }
     }
 
+    private void assignEnemyDisplayNames() {
+        java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+
+        for (Enemy enemy : enemies) {
+            String name = enemy.getName();
+            counts.put(name, counts.getOrDefault(name, 0) + 1);
+        }
+
+        java.util.Map<String, Integer> numbers = new java.util.HashMap<>();
+
+        for (Enemy enemy : enemies) {
+            String name = enemy.getName();
+
+            if (counts.get(name) > 1) {
+                int number = numbers.getOrDefault(name, 0) + 1;
+                numbers.put(name, number);
+
+                enemy.setDisplayName(name + " #" + number);
+            } else {
+                enemy.setDisplayName(name);
+            }
+        }
+    }
+
     private void checkBattleEnd() {
 
         if (finished) {
@@ -490,6 +516,7 @@ public class BattleController {
 
                 for (Enemy enemy : enemies) {
 
+                    // CHAPTER 1 BOUNTIES
                     if (bountyName.equalsIgnoreCase(
                             "Bring in the Bandit")
                             && enemy instanceof Bandit) {
@@ -504,11 +531,34 @@ public class BattleController {
 
                     } else if (bountyName.equalsIgnoreCase(
                             "Rescue Daji")) {
+
+                        bountyProgress++;
+
+                    }
+
+                    // CHAPTER 2 BOUNTIES
+                    else if (bountyName.equalsIgnoreCase(
+                            "Clear the Blighted Path")
+                            && enemy instanceof BlightedWolf) {
+
+                        bountyProgress++;
+
+                    } else if (bountyName.equalsIgnoreCase(
+                            "Hunt the Beastmaster")
+                            && enemy instanceof BeastmasterBandit) {
+
+                        bountyProgress++;
+
+                    } else if (bountyName.equalsIgnoreCase(
+                            "The Corrupted Alpha")
+                            && enemy instanceof CorruptedAlpha) {
+
                         bountyProgress++;
                     }
                 }
 
                 if (bountyProgress > 0) {
+
                     game.addBountyProgress(
                             bountyName, bountyProgress);
 

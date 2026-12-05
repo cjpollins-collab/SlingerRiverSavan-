@@ -60,6 +60,7 @@ public class GamePanel extends JPanel {
         bountyButton = new JButton("BOUNTY BOARD");
         restButton = new JButton("REST");
         shopButton = new JButton("VISIT SHOP");
+        JButton saveButton = new JButton("SAVE GAME");
 
         styleButton(partyButton);
         styleButton(mapButton);
@@ -67,9 +68,10 @@ public class GamePanel extends JPanel {
         styleButton(bountyButton);
         styleButton(restButton);
         styleButton(shopButton);
+        styleButton(saveButton);
 
         JPanel bottomPanel = new JPanel(
-                new GridLayout(2, 3, 10, 10)
+                new GridLayout(2, 4, 10, 10)
         );
 
         bottomPanel.setBackground(new Color(40, 35, 30));
@@ -80,6 +82,7 @@ public class GamePanel extends JPanel {
         bottomPanel.add(bountyButton);
         bottomPanel.add(restButton);
         bottomPanel.add(shopButton);
+        bottomPanel.add(saveButton);
 
         add(bottomPanel, BorderLayout.SOUTH);
 
@@ -89,6 +92,28 @@ public class GamePanel extends JPanel {
         bountyButton.addActionListener(e -> onBounty.run());
         restButton.addActionListener(e -> onRest.run());
         shopButton.addActionListener(e -> onShop.run());
+
+        saveButton.addActionListener(e -> {
+
+            if (game.saveGame()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Your adventure has been saved successfully!",
+                        "Game Saved",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Unable to save your adventure.",
+                        "Save Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        });
 
         refreshGameScreen();
     }

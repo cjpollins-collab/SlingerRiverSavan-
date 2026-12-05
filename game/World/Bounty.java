@@ -169,4 +169,41 @@ public class Bounty {
                 + (completed ? "Completed"
                 : unlocked ? "In Progress" : "Locked"));
     }
+
+
+    public void restoreState(
+            int currentProgress,
+            boolean completed,
+            boolean rewardsClaimed,
+            boolean unlocked,
+            boolean firstCompletionRecorded,
+            boolean repeatableEnabled) {
+
+        if (currentProgress < 0
+                || currentProgress > requiredProgress) {
+            throw new IllegalArgumentException(
+                    "Invalid saved bounty progress."
+            );
+        }
+
+        if (rewardsClaimed && !completed) {
+            throw new IllegalArgumentException(
+                    "Uncompleted bounty cannot have claimed rewards."
+            );
+        }
+
+        if (completed && currentProgress != requiredProgress) {
+            throw new IllegalArgumentException(
+                    "Completed bounty must have full progress."
+            );
+        }
+
+        this.currentProgress = currentProgress;
+        this.completed = completed;
+        this.rewardsClaimed = rewardsClaimed;
+        this.unlocked = unlocked;
+        this.firstCompletionRecorded = firstCompletionRecorded;
+        this.repeatableEnabled = repeatableEnabled;
+    }
+
 }

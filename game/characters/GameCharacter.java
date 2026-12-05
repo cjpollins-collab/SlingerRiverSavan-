@@ -32,6 +32,16 @@ public abstract class GameCharacter {
     public int getMaxhp() {
         return maxhp;
     }
+
+    public void setHp(int hp) {
+        if (hp < 0 || hp > maxhp) {
+            throw new IllegalArgumentException(
+                    "Health must be between 0 and maximum health."
+            );
+        }
+
+        this.hp = hp;
+    }
     /** @return the character's base attack power */
     public int getAttack() {
         return attack + equipment.getTotalAttackBonus();
@@ -40,6 +50,11 @@ public abstract class GameCharacter {
         return defense + equipment.getTotalDefenseBonus();
     }
     /** @return the character's defense */
+
+    @Override
+    public String toString() {
+        return name;
+    }
 
     // Checks whether the equipped weapon has an effect.
     public boolean hasWeaponEffect(WeaponEffect effect) {

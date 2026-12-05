@@ -1,5 +1,6 @@
 package Console;
 
+import Database.DatabaseManager;
 import GUI.GameGUI;
 import javax.swing.SwingUtilities;
 import Items.Armor;
@@ -19,8 +20,14 @@ import World.Bounty;
 public class Main {
     public static void main(String[] args) {
 
-        GameEngine game = new GameEngine();
+            System.out.println("Starting Slinger River Savan...");
 
+            Database.DatabaseManager.initializeDatabase();
+        DatabaseManager.checkTables();
+
+            System.out.println("Database initialization finished.");
+
+        GameEngine game = new GameEngine();
         // Create the player's party.
         game.getParty().addMember(new Gunner("Lucky"));
         game.getParty().addMember(new Shotgun("Shotty"));
@@ -43,6 +50,18 @@ public class Main {
                         false
                 )
         );
+
+        Location blightedForest = new Location(
+                "Blighted Forest",
+                "A corrupted forest filled with dangerous wildlife "
+                        + "and Beastmaster Bandits.",
+                false
+        );
+
+        blightedForest.lock();
+
+        game.getGameMap().addLocation(blightedForest);
+
 
         // Create the first chapter and quest.
         Chapter firstChapter = new Chapter(
